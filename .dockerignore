@@ -1,0 +1,17 @@
+**
+!backend/
+!backend/pom.xml
+!backend/src/
+!backend/src/main/
+!backend/src/main/**
+!frontend/
+!frontend/package*.json
+!frontend/index.html
+!frontend/vite.config.js
+!frontend/public/
+!frontend/public/**
+!frontend/src/
+!frontend/src/**
+**/.env*
+**/.ai.properties
+**/.push.properties

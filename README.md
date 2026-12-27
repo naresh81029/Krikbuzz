@@ -2,6 +2,22 @@
 
 Krikbuzz Live is a cricket match centre for an always-running five-over demo. Follow the score and commentary, predict runs in the next over, chat with other fans, and ask questions about recorded statistics.
 
+## Deploy on Railway
+
+Use the repository root as the app service directory. The root Dockerfile packages React into Spring Boot. Leave the build and start command overrides empty. Spring reads Railway's PORT. Set the health check path to `/api/health` and keep sleeping disabled for continuous simulation.
+
+Add PostgreSQL in the same environment. For a service named `Postgres`, put these references in the **app** service variables. Adjust the name if needed.
+
+```dotenv
+DB_URL=jdbc:postgresql://${{Postgres.PGHOST}}:${{Postgres.PGPORT}}/${{Postgres.PGDATABASE}}
+DB_USER=${{Postgres.PGUSER}}
+DB_PASSWORD=${{Postgres.PGPASSWORD}}
+REDIS_ENABLED=false
+SIMULATION_ENABLED=true
+```
+
+Set JWT_SECRET to a new random secret of at least 32 bytes, and set ADMIN_EMAIL and ADMIN_PASSWORD before first startup. Configure AI_URL, AI_MODEL and AI_API_KEY for Gemini, plus VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY and VAPID_SUBJECT for push as described below. Use Railway variables for secrets. Start with one app replica. Generate a public domain for the app and test the home page, `/api/health` and live score updates in a private window. The cloud database starts empty.
+
 ## Start with Docker Compose
 
 1. Install Docker with Compose v2. Copy `.env.example` to `.env` and replace the database password, JWT secret, and admin password. Use a random JWT secret of at least 32 bytes. Keep `.env` private.

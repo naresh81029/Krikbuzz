@@ -47,6 +47,9 @@ class SecurityConfig {
         return http.csrf(csrf -> csrf.disable())
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(rules -> rules
+                // Railway serves the compiled React app and the API from the same origin.
+                .requestMatchers("/", "/index.html", "/assets/**", "/manifest.webmanifest",
+                    "/sw.js", "/icon-192.png", "/icon-512.png").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/matches/*/simulate").hasRole("admin")
                 .requestMatchers(HttpMethod.POST, "/api/auth/signup", "/api/auth/login", "/api/matches/*/ask").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/health", "/api/matches", "/api/matches/*/balls",
