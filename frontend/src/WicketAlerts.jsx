@@ -27,50 +27,6 @@ export default function WicketAlerts({ token, score, connection }) {
   const [tabOnly, setTabOnly] = useState(false)
   const lastSeq = useRef(score?.seq)
   const [lastWicket, setLastWicket] = useState('')
-  const received = useRef(false)
-  const timer = useRef()
-
-  useEffect(() => {
-    function confirm(event) {
-      if (event.data?.type !== 'wicket-test-received') return
-      received.current = true
-      clearTimeout(timer.current)
-      setMessage('Push reached this browser. If no banner appeared, check Windows notifications and Do not disturb.')
-    }
-    navigator.serviceWorker?.addEventListener('message', confirm)
-    return () => {
-      clearTimeout(timer.current)
-      navigator.serviceWorker?.removeEventListener('message', confirm)
-    }
-  }, [])
-
-  async function testAlert(remote) {
-    clearTimeout(timer.current)
-    setBusy(true)
-    try {
-      if (!remote) {
-        await registration.showNotification('Krikbuzz Live · Browser test', {
-          body: 'This is a local test of wicket alerts.', icon: '/icon-192.png',
-        })
-        setMessage('Browser test sent. Check Windows notifications with Win + N.')
-        return
-      }
-      received.current = false
-      setMessage('Sending a test through the server…')
-      await request(path + '/test', { method: 'POST', token, body: subscription.toJSON() })
-      if (!received.current) {
-        setMessage('Push provider accepted the test. Waiting for this browser…')
-        timer.current = setTimeout(() => setMessage(
-          'No push confirmation after 15 seconds. Close all Krikbuzz tabs, reopen and try again.'
-        ), 15000)
-      }
-    } catch (error) {
-      setMessage(Notification.permission === 'denied' ? permissionHelp() :
-        remote ? 'Push test failed. Restart the updated backend, check the STS console and retry after 15 seconds.' : error.message)
-    } finally {
-      setBusy(false)
-    }
-  }
 
   function setTabAlerts(enabled) {
     setTabOnly(enabled)
@@ -139,7 +95,6 @@ export default function WicketAlerts({ token, score, connection }) {
   }, [score, connection, registration, tabOnly, subscription])
 
   async function toggle() {
-    clearTimeout(timer.current)
     setLastWicket('')
     setBusy(true)
     setMessage('')
@@ -200,13 +155,9 @@ export default function WicketAlerts({ token, score, connection }) {
       aria-pressed={enabled} onClick={toggle}>
       {busy ? 'Updating…' : enabled ? 'Disable wicket alerts' : 'Enable wicket alerts'}
     </button>}
-    {enabled && <button type="button" className="btn btn-sm btn-outline-light ms-2"
-      disabled={busy} onClick={() => testAlert(false)}>Test browser alert</button>}
-    {subscription && <button type="button" className="btn btn-sm btn-outline-light ms-2"
-      disabled={busy} onClick={() => testAlert(true)}>Test background push</button>}
     {enabled && lastWicket && <div role="status" className="alert alert-warning mt-2 mb-0">{lastWicket}</div>}
     <p role="status" className="mt-2 mb-0">{message || (tabOnly
       ? 'Background push is unavailable. Wicket alerts are on while this tab is open and signed in.'
-      : subscription ? 'Subscribed to wicket alerts. Test background push to check delivery.' : '')}</p>
+      : subscription ? 'Subscribed to wicket alerts.' : '')}</p>
   </div>
 }
