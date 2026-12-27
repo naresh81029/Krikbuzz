@@ -1,0 +1,9 @@
+{
+  "name": "krikbuzz-live",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {"dev": "vite", "build": "vite build", "test": "node --test"},
+  "dependencies": {"bootstrap": "5.3.8", "react": "19.1.1", "react-dom": "19.1.1"},
+  "devDependencies": {"vite": "6.4.1"}
+}
