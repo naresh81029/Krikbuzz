@@ -41,7 +41,7 @@ class AiGatewayTest {
             var lines = mock(Commentaries.class);
             var summaries = mock(InningsSummaries.class);
             var events = mock(ApplicationEventPublisher.class);
-            var match = new MatchAi(ai, balls, lines, summaries, events);
+            var match = new MatchAi(ai, balls, mock(MatchStates.class), lines, summaries, events);
             reply.set("BLOCK");
             assertThat(match.approved("Classify this example")).isFalse();
             reply.set("ALLOW");

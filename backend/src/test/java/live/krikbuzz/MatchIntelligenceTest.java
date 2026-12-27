@@ -9,9 +9,24 @@ import static org.mockito.Mockito.*;
 class MatchIntelligenceTest {
     private final AiGateway ai = mock(AiGateway.class);
     private final Balls balls = mock(Balls.class);
-    private final MatchQuestions questions = new MatchQuestions(ai, balls);
+    private final MatchStates states = mock(MatchStates.class);
+    private final MatchQuestions questions = new MatchQuestions(ai, balls, states);
     private final MatchState state = new MatchState("demo");
     private final List<Ball> rows = new ArrayList<>();
+
+    @Test void currentPairReflectsSinglesWicketsAndChangesOfEnds() {
+        when(states.findById("demo")).thenReturn(Optional.of(state));
+        record("SINGLE", 1, true);
+        assertThat(questions.answer("wHO IS BATTING?")).contains("Mumbai Falcons", "Kabir Shah on strike, Arjun Rao");
+        record("WICKET", 0, true);
+        assertThat(questions.answer("Abhi kaun batting kar raha hai?")).contains("Dev Mehta on strike, Arjun Rao");
+        for (int i = 0; i < 4; i++) record("DOT", 0, true);
+        assertThat(questions.answer("Who's on strike?")).contains("Arjun Rao on strike, Dev Mehta");
+        verifyNoInteractions(ai);
+        for (int i = 0; i < 24; i++) record("DOT", 0, true);
+        assertThat(query("CURRENT_BATTERS", "Which two players are out in the middle?"))
+            .contains("Chennai Comets opening pair", "Nikhil Iyer on strike, Surya Nair");
+    }
 
     private void record(String label, int runs, boolean legal) {
         var delivery = new CricketRules.Delivery(label, runs, legal ? runs : 0, legal, label.equals("WICKET"));

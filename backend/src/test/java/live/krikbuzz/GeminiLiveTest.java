@@ -30,7 +30,7 @@ class GeminiLiveTest {
         var second = CricketRules.apply(state, six);
         when(balls.findFirstByOrderBySeqDesc()).thenReturn(Optional.of(second));
         when(balls.findByInningsOrderBySeq(1)).thenReturn(List.of(first, second));
-        var questions = new MatchQuestions(ai, balls);
+        var questions = new MatchQuestions(ai, balls, mock(MatchStates.class));
         var checks = new org.assertj.core.api.SoftAssertions();
         checks.assertThat(questions.answer("Abhi kitne run hue hain?")).contains("12/0");
         checks.assertThat(questions.answer("Which batsman is performing best today?")).contains("Arjun Rao", "12 runs");

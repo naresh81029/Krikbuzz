@@ -17,10 +17,10 @@ class MatchAi {
     private final ApplicationEventPublisher events;
     private final Set<Long> activeLines = ConcurrentHashMap.newKeySet();
     private final Set<Integer> activeSummaries = ConcurrentHashMap.newKeySet();
-    MatchAi(AiGateway ai, Balls balls, Commentaries commentary, InningsSummaries summaries,
+    MatchAi(AiGateway ai, Balls balls, MatchStates states, Commentaries commentary, InningsSummaries summaries,
             ApplicationEventPublisher events) {
         this.ai = ai;
-        this.questions = new MatchQuestions(ai, balls);
+        this.questions = new MatchQuestions(ai, balls, states);
         this.balls = balls;
         this.commentary = commentary;
         this.summaries = summaries;

@@ -138,6 +138,9 @@ class ApiContractTest {
             mvc.perform(get(MATCH + "/chat")).andExpect(jsonPath("$.length()").value(2));
             postJson(MATCH + "/chat", "{\"text\":\"Another message\"}", fan).andExpect(status().isTooManyRequests());
             doReturn(false).when(ai).configured();
+            postJson(MATCH + "/ask", "{\"question\":\"wHO IS BATTING?\"}", null)
+                .andExpect(status().isOk()).andExpect(jsonPath("$.answer").value(
+                    org.hamcrest.Matchers.containsString("on strike,")));
             postJson(MATCH + "/ask", "{\"question\":\"Who is the top scorer?\"}", null)
                 .andExpect(status().isOk()).andExpect(jsonPath("$.answer").value(
                     org.hamcrest.Matchers.containsString("in innings 1 with")));
